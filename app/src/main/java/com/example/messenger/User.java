@@ -2,11 +2,14 @@ package com.example.messenger;
 public class User {
     private String Name, State;
     private int Age;
+    /** 0 - офлайн, 1 - онлайн, 2 - отошёл */
+    private int StateSignal;
 
-    public User(String name, String state, int age) {
+    public User(String name, String state, int age, int stateSignal) {
         Name = name;
         State = state;
         Age = age;
+        StateSignal = stateSignal;
     }
 
     public String getName() { return Name; }
@@ -17,4 +20,7 @@ public class User {
 
     public int getAge() { return Age; }
     public void setAge(int age) { Age = age; }
+
+    public int getStateSignal() { return StateSignal; }
+    public void setStateSignal(int stateSignal) { StateSignal = stateSignal; }
 }

@@ -61,12 +61,12 @@ public class MainActivity extends AppCompatActivity {
 
     /** Наполнение списка данными */
     private void AddUsersInList() {
-        users.add(new User("Анна Соколова", "Работаю над проектом", 21));
-        users.add(new User("Мария Лебедева", "Скоро вернусь", 20));
-        users.add(new User("Екатерина Иванова", "Не беспокоить", 22));
-        users.add(new User("Дарья Кузнецова", "Всем привет!", 19));
-        users.add(new User("Иван Петров", "На паре", 23));
-        users.add(new User("Ольга Смирнова", "Гуляю с собакой", 24));
+        users.add(new User("Анна Соколова", "Работаю над проектом", 21, 1));
+        users.add(new User("Мария Лебедева", "Скоро вернусь", 20, 2));
+        users.add(new User("Екатерина Иванова", "Не беспокоить", 22, 0));
+        users.add(new User("Дарья Кузнецова", "Всем привет!", 19, 1));
+        users.add(new User("Иван Петров", "На паре", 23, 0));
+        users.add(new User("Ольга Смирнова", "Гуляю с собакой", 24, 2));
     }
 
     /** Кнопка "назад" на панели пользователя */
@@ -131,6 +131,21 @@ public class MainActivity extends AppCompatActivity {
 
             nameView.setText(currentUser.getName());
             stateView.setText(currentUser.getState());
+
+            // получаем StateRound из currentView (разметка item_user)
+            FrameLayout StateRound = currentView.findViewById(R.id.StateRound);
+            // установка отображения статуса сигнала
+            switch (currentUser.getStateSignal()) {
+                case 0:
+                    StateRound.setBackgroundResource(R.drawable.back_offline);
+                    break;
+                case 1:
+                    StateRound.setBackgroundResource(R.drawable.back_online);
+                    break;
+                case 2:
+                    StateRound.setBackgroundResource(R.drawable.back_departed);
+                    break;
+            }
 
             // назначаем событие при клике на элемент списка
             currentView.setOnClickListener((view) -> {

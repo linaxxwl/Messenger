@@ -2,4 +2,10 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="colorWhite">#FFFFFF</color>
+    <color name="colorSmoke">#FCE7EE</color>
+    <color name="colorWhiteSmoke">#D9CDD2</color>
+    <color name="colorPinkStroke">#F2A9BF</color>
+    <color name="colorOnline">#7CC8A0</color>
+    <color name="colorDeparted">#F6BD6B</color>
 </resources>
