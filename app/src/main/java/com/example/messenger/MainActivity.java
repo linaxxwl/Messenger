@@ -5,13 +5,16 @@ import android.content.Context;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import androidx.activity.OnBackPressedCallback;
 import android.view.ViewGroup;
 import android.widget.BaseAdapter;
 import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
-
+import android.content.Intent;
 import androidx.appcompat.app.AppCompatActivity;
+import static com.example.messenger.UserStaticInfo.POSITION;
+import static com.example.messenger.UserStaticInfo.users;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +23,12 @@ public class MainActivity extends AppCompatActivity {
 
     // ListView
     ListView listView;
-    // список пользователей
-    List<User> users = new ArrayList<>();
+
     // контекст
     Context context;
     LayoutInflater layoutInflater;
     // адаптер для отображения
-    UserListAdapter userListAdapter;
+    static UserListAdapter userListAdapter;
 
     // Панель профиля пользователя
     FrameLayout UserPanel;
@@ -36,6 +38,7 @@ public class MainActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        new UserStaticInfo();
         Init();
     }
 
@@ -51,22 +54,24 @@ public class MainActivity extends AppCompatActivity {
         context = this;
         // инициализируем LayoutInflater
         layoutInflater = LayoutInflater.from(context);
-        // наполняем список пользователями
-        AddUsersInList();
         // инициализируем адаптер
         userListAdapter = new UserListAdapter();
         // устанавливаем адаптер
         listView.setAdapter(userListAdapter);
-    }
 
-    /** Наполнение списка данными */
-    private void AddUsersInList() {
-        users.add(new User("Анна Соколова", "Работаю над проектом", 21, 1));
-        users.add(new User("Мария Лебедева", "Скоро вернусь", 20, 2));
-        users.add(new User("Екатерина Иванова", "Не беспокоить", 22, 0));
-        users.add(new User("Дарья Кузнецова", "Всем привет!", 19, 1));
-        users.add(new User("Иван Петров", "На паре", 23, 0));
-        users.add(new User("Ольга Смирнова", "Гуляю с собакой", 24, 2));
+        // системная кнопка/жест назад: сначала закрываем панель пользователя
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (UserPanel.getVisibility() == View.VISIBLE) {
+                    UserVisibility(false);
+                } else {
+                    // панель закрыта: отключаем обработчик и закрываем экран как обычно
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            }
+        });
     }
 
     /** Кнопка "назад" на панели пользователя */
@@ -95,13 +100,18 @@ public class MainActivity extends AppCompatActivity {
         AgeTextView.setText(String.valueOf(item.getAge()));
     }
 
-    /** Системная кнопка "назад": сначала закрываем панель пользователя */
-    @Override
-    public void onBackPressed() {
-        if (UserPanel.getVisibility() == View.VISIBLE)
-            UserVisibility(false);
-        else
-            super.onBackPressed();
+    // Обновление списка
+    public static void UpdateList() {
+        userListAdapter.notifyDataSetChanged();
+    }
+
+    // Открытие UserActivity
+    public void GoToUserProfile(int position) {
+        // намерение открытия UserActivity
+        Intent intent = new Intent(context, UserActivity.class);
+        // передаём в активность позицию элемента списка
+        intent.putExtra(POSITION, position);
+        startActivity(intent);
     }
 
     private class UserListAdapter extends BaseAdapter {
@@ -151,6 +161,12 @@ public class MainActivity extends AppCompatActivity {
             currentView.setOnClickListener((view) -> {
                 InitPanel(getItem(position));
                 UserVisibility(true);
+            });
+
+            // долгое нажатие открывает редактирование
+            currentView.setOnLongClickListener((view) -> {
+                GoToUserProfile(position);
+                return true;
             });
 
             return currentView;
