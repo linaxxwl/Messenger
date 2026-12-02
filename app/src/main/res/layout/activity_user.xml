@@ -27,7 +27,8 @@
             android:layout_height="wrap_content"
             android:hint="@string/nameHint"
             android:inputType="text"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textColor="@color/colorTextDark"/>
 
         <EditText
             android:id="@+id/AgeTextView"
@@ -35,7 +36,8 @@
             android:layout_height="wrap_content"
             android:hint="@string/ageHint"
             android:inputType="number"
-            android:maxLines="1" />
+            android:maxLines="1"
+            android:textColor="@color/colorTextDark"/>
 
         <FrameLayout
             android:layout_width="match_parent"

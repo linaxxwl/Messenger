@@ -8,4 +8,10 @@
     <color name="colorPinkStroke">#F2A9BF</color>
     <color name="colorOnline">#7CC8A0</color>
     <color name="colorDeparted">#F6BD6B</color>
+    <color name="colorPrimary">#F4B6C6</color>
+    <color name="colorPrimaryDark">#E58EA6</color>
+    <color name="colorAccent">#E0709A</color>
+    <color name="colorBackground">#FFF6F9</color>
+    <color name="colorTextDark">#4A2F39</color>
+    <color name="colorTextHint">#A78994</color>
 </resources>

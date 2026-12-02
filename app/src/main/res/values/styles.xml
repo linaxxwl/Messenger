@@ -3,7 +3,7 @@
     <!-- родительский стиль для полей -->
     <style name="BaseContainer">
         <item name="android:layout_margin">5dp</item>
-        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textColor">@color/colorTextDark</item>
     </style>
 
     <!-- имя пользователя -->
@@ -14,5 +14,6 @@
     <!-- статус пользователя -->
     <style name="StateText" parent="BaseContainer">
         <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/colorTextHint</item>
     </style>
 </resources>
