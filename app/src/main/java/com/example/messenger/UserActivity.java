@@ -46,12 +46,9 @@ public class UserActivity extends AppCompatActivity {
         // изменяем параметры пользователя
         activeUser.setName(NameTextView.getText().toString());
         activeUser.setState(StateTextView.getText().toString());
-        // проверяем, можно ли перевести строку в число
-        try {
-            activeUser.setAge(Integer.parseInt(AgeTextView.getText().toString()));
-        } catch (NumberFormatException e) {
-            // если ввели не число, возраст остается прежним
-        }
+        // переводим строку в число, при ошибке оставляем прежний возраст
+        String age = AgeTextView.getText().toString();
+        activeUser.setAge(Transform.parseIntOrDefault(age, activeUser.getAge()));
         // обновляем список и панель
         MainActivity.UpdateListAndUserPanel(activeUser);
         // закрываем активность

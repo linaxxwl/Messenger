@@ -37,11 +37,22 @@
             android:inputType="number"
             android:maxLines="1" />
 
-        <EditText
-            android:id="@+id/StateTextView"
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="@string/stateHint" />
+            android:layout_height="match_parent"
+            android:layout_margin="15dp"
+            android:background="@drawable/back_smoke_round">
+
+            <EditText
+                android:id="@+id/StateTextView"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_margin="15dp"
+                android:background="@android:color/transparent"
+                android:hint="@string/stateHint"
+                android:inputType="textMultiLine"
+                android:textColor="@android:color/black" />
+        </FrameLayout>
     </LinearLayout>
 
     <Button

@@ -44,19 +44,19 @@
                 android:id="@+id/NameTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@android:color/black" />
+                style="@style/NameText" />
 
             <TextView
                 android:id="@+id/StateTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@android:color/black" />
+                style="@style/StateText" />
 
             <TextView
                 android:id="@+id/AgeTextView"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textColor="@android:color/black" />
+                style="@style/BaseContainer" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>
