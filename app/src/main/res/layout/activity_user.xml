@@ -30,6 +30,14 @@
             android:maxLines="1" />
 
         <EditText
+            android:id="@+id/AgeTextView"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="@string/ageHint"
+            android:inputType="number"
+            android:maxLines="1" />
+
+        <EditText
             android:id="@+id/StateTextView"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

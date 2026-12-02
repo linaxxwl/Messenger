@@ -31,8 +31,11 @@ public class MainActivity extends AppCompatActivity {
     static UserListAdapter userListAdapter;
 
     // Панель профиля пользователя
-    FrameLayout UserPanel;
-    TextView NameTextView, StateTextView, AgeTextView;
+    static FrameLayout UserPanel;
+    static TextView NameTextView, StateTextView, AgeTextView;
+
+    // позиция выбранного пользователя
+    int positionActiveUser;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,15 +97,20 @@ public class MainActivity extends AppCompatActivity {
      * Инициализация информации на панели
      * @param item пользователь, по которому кликнули
      */
-    private void InitPanel(User item) {
+    private static void InitPanel(User item) {
         NameTextView.setText(item.getName());
         StateTextView.setText(item.getState());
         AgeTextView.setText(String.valueOf(item.getAge()));
     }
 
-    // Обновление списка
-    public static void UpdateList() {
+    public static void UpdateListAndUserPanel(User user) {
         userListAdapter.notifyDataSetChanged();
+        InitPanel(user);
+    }
+
+    /** Кнопка "редактировать" на панели пользователя */
+    public void EditUser(View view) {
+        GoToUserProfile(positionActiveUser);
     }
 
     // Открытие UserActivity
@@ -159,16 +167,10 @@ public class MainActivity extends AppCompatActivity {
 
             // назначаем событие при клике на элемент списка
             currentView.setOnClickListener((view) -> {
+                positionActiveUser = position;
                 InitPanel(getItem(position));
                 UserVisibility(true);
             });
-
-            // долгое нажатие открывает редактирование
-            currentView.setOnLongClickListener((view) -> {
-                GoToUserProfile(position);
-                return true;
-            });
-
             return currentView;
         }
     }

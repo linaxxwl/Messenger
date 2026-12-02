@@ -12,7 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class UserActivity extends AppCompatActivity {
 
     User activeUser;
-    EditText NameTextView, StateTextView;
+    EditText NameTextView, StateTextView, AgeTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -28,12 +28,14 @@ public class UserActivity extends AppCompatActivity {
     private void Init() {
         NameTextView = findViewById(R.id.NameTextView);
         StateTextView = findViewById(R.id.StateTextView);
+        AgeTextView = findViewById(R.id.AgeTextView);
     }
 
     // Показываем данные пользователя в полях ввода
     private void setUserInfo() {
         NameTextView.setText(activeUser.getName());
         StateTextView.setText(activeUser.getState());
+        AgeTextView.setText(String.valueOf(activeUser.getAge()));
     }
 
     public void Back(View view) {
@@ -44,8 +46,14 @@ public class UserActivity extends AppCompatActivity {
         // изменяем параметры пользователя
         activeUser.setName(NameTextView.getText().toString());
         activeUser.setState(StateTextView.getText().toString());
-        // обновляем список
-        MainActivity.UpdateList();
+        // проверяем, можно ли перевести строку в число
+        try {
+            activeUser.setAge(Integer.parseInt(AgeTextView.getText().toString()));
+        } catch (NumberFormatException e) {
+            // если ввели не число, возраст остается прежним
+        }
+        // обновляем список и панель
+        MainActivity.UpdateListAndUserPanel(activeUser);
         // закрываем активность
         finish();
     }
