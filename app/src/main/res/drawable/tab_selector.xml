@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- выбранная вкладка -->
+    <item android:state_selected="true">
+        <shape>
+            <solid android:color="@color/colorPinkStroke" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+    <!-- обычная вкладка -->
+    <item>
+        <shape>
+            <solid android:color="@color/colorSmoke" />
+            <corners android:radius="25dp" />
+        </shape>
+    </item>
+</selector>

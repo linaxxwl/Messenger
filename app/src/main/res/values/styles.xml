@@ -16,4 +16,26 @@
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/colorTextHint</item>
     </style>
+    <!-- розовое поле ввода -->
+    <style name="PinkEdit">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:background">@drawable/back_edit_pink</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/colorTextDark</item>
+    </style>
+
+    <!-- розовая кнопка -->
+    <style name="PinkButton">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">28dp</item>
+        <item name="android:background">@drawable/back_round_smoke</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:textColor">@color/colorTextDark</item>
+        <item name="android:textSize">16sp</item>
+    </style>
 </resources>

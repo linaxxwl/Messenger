@@ -11,4 +11,6 @@
     <string name="goSignIn">Войти</string>
     <string name="NullParametersMessage">Не все поля заполненны!</string>
     <string name="CantSignInMessage">Неверный логин или пароль</string>
+    <string name="signUp">Регистрация</string>
+    <string name="goSignUp">Зарегистрироваться</string>
 </resources>

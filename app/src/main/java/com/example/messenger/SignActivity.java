@@ -2,13 +2,19 @@ package com.example.messenger;
 
 import static com.example.messenger.Transform.StringNoNull;
 import static com.example.messenger.Transform.Vibrate;
+import static com.example.messenger.UserStaticInfo.AGE;
+import static com.example.messenger.UserStaticInfo.NAME;
 import static com.example.messenger.UserStaticInfo.PASSWORD;
 import static com.example.messenger.UserStaticInfo.PROFILE_ID;
+import static com.example.messenger.UserStaticInfo.STATE;
+import static com.example.messenger.UserStaticInfo.USERS_PROFILE_INFO;
 import static com.example.messenger.UserStaticInfo.USERS_SIGN_IN_INFO;
 
 import android.os.Bundle;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.TabHost;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -22,7 +28,11 @@ import com.google.firebase.database.ValueEventListener;
 
 public class SignActivity extends AppCompatActivity {
 
+    // поля вкладки "Вход"
     private EditText LoginTextView, PasswordTextView;
+    // поля вкладки "Регистрация"
+    private EditText NewLoginTextView, NewPasswordTextView, NewAgeTextView,
+            NewNameTextView, NewStateTextView;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,17 +40,49 @@ public class SignActivity extends AppCompatActivity {
         setContentView(R.layout.activity_sign);
         Init();
     }
-
     private void Init() {
+        // вкладки
+        TabHost tabHost = findViewById(R.id.tabHost);
+        // обязательный вызов перед добавлением вкладок
+        tabHost.setup();
+
+        // вкладка "Вход"
+        TabHost.TabSpec tabSpec = tabHost.newTabSpec("tag1");
+        tabSpec.setContent(R.id.tabSignIn);
+        tabSpec.setIndicator(getResources().getString(R.string.signIn));
+        tabHost.addTab(tabSpec);
+
+        // вкладка "Регистрация"
+        tabSpec = tabHost.newTabSpec("tag2");
+        tabSpec.setContent(R.id.tabSignUp);
+        tabSpec.setIndicator(getResources().getString(R.string.signUp));
+        tabHost.addTab(tabSpec);
+
+        // устанавливаем первую вкладку активной
+        tabHost.setCurrentTab(0);
+
+        // цвет вкладки
+        for (int i = 0; i < tabHost.getTabWidget().getChildCount(); i++) {
+            View tab = tabHost.getTabWidget().getChildAt(i);
+            tab.setBackgroundResource(R.drawable.tab_selector);
+            TextView title = tab.findViewById(android.R.id.title);
+            title.setTextColor(getResources().getColor(R.color.colorTextDark, getTheme()));
+        }
+
+        //поля
         LoginTextView = findViewById(R.id.LoginTextView);
         PasswordTextView = findViewById(R.id.PasswordTextView);
+        NewLoginTextView = findViewById(R.id.NewLoginTextView);
+        NewPasswordTextView = findViewById(R.id.NewPasswordTextView);
+        NewAgeTextView = findViewById(R.id.NewAgeTextView);
+        NewNameTextView = findViewById(R.id.NewNameTextView);
+        NewStateTextView = findViewById(R.id.NewStateTextView);
     }
 
     //Кнопка "Войти"
     public void SignIn(View view) {
         // проверяем, что поля не пустые
         if (StringNoNull(getPassword()) && StringNoNull(getLogin())) {
-            // получаем доступ к базе данных и к ветке с данными для входа
             FirebaseDatabase database = FirebaseDatabase.getInstance();
             DatabaseReference myRef = database.getReference(USERS_SIGN_IN_INFO);
             // однократно читаем данные
@@ -48,7 +90,6 @@ public class SignActivity extends AppCompatActivity {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
                     String login = getLogin();
-                    // ищем пароль введенного логина
                     Object value = dataSnapshot.child(login).child(PASSWORD).getValue();
                     if (value != null) {
                         if (value.toString().equals(getPassword())) {
@@ -69,8 +110,36 @@ public class SignActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT).show();
         }
     }
+    public void SignUp(View view) {
+        // getNewAge по умолчанию = 0, поэтому возраст можно не проверять
+        if (StringNoNull(getNewLogin()) && StringNoNull(getNewPassword())
+                && StringNoNull(getNewName()) && StringNoNull(getNewState())) {
 
-    //Успешный вход: запоминаем id профиля
+            FirebaseDatabase database = FirebaseDatabase.getInstance();
+            // id для профиля пользователя формирует сам Firebase
+            String id = database.getReference(USERS_PROFILE_INFO).push().getKey();
+            String login = getNewLogin();
+
+            // добавляем данные для входа
+            database.getReference(USERS_SIGN_IN_INFO).child(login).child(PASSWORD).setValue(getNewPassword());
+            database.getReference(USERS_SIGN_IN_INFO).child(login).child(PROFILE_ID).setValue(id);
+
+            // добавляем профиль пользователя
+            database.getReference(USERS_PROFILE_INFO).child(id).child(AGE).setValue(getNewAge());
+            database.getReference(USERS_PROFILE_INFO).child(id).child(NAME).setValue(getNewName());
+            database.getReference(USERS_PROFILE_INFO).child(id).child(STATE).setValue(getNewState());
+
+            goNext(id);
+        } else {
+            // поля пустые: вибрация и сообщение
+            Vibrate(SignActivity.this);
+            Toast.makeText(SignActivity.this,
+                    getResources().getText(R.string.NullParametersMessage),
+                    Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    //Успешный вход/регистрация: запоминаем id профиля
     private void goNext(String profileId) {
         UserStaticInfo.profileId = profileId;
         // временное сообщение для проверки
@@ -84,11 +153,34 @@ public class SignActivity extends AppCompatActivity {
                 Toast.LENGTH_SHORT).show();
     }
 
+    // значения полей входа
     private String getPassword() {
         return PasswordTextView.getText().toString();
     }
 
     private String getLogin() {
         return LoginTextView.getText().toString();
+    }
+
+    // значения полей регистрации
+    private String getNewLogin() {
+        return NewLoginTextView.getText().toString();
+    }
+
+    private String getNewPassword() {
+        return NewPasswordTextView.getText().toString();
+    }
+
+    private int getNewAge() {
+        // если введено не число, вернется 0
+        return Transform.parseIntOrDefault(NewAgeTextView.getText().toString(), 0);
+    }
+
+    private String getNewName() {
+        return NewNameTextView.getText().toString();
+    }
+
+    private String getNewState() {
+        return NewStateTextView.getText().toString();
     }
 }
