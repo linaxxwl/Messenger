@@ -7,6 +7,22 @@ public class UserStaticInfo {
 
     // ключ параметра позиция
     public final static String POSITION = "position";
+    //ключ списка данных для входа
+    public final static String USERS_SIGN_IN_INFO = "UsersSignInInfo";
+    //ключ списка профилей пользователей
+    public final static String USERS_PROFILE_INFO = "UsersProfileInfo";
+    //ключ пароля
+    public final static String PASSWORD = "password";
+    //ключ id профиля
+    public final static String PROFILE_ID = "profileId";
+    //ключ имени пользователя
+    public final static String NAME = "name";
+    //ключ возраста пользователя
+    public final static String AGE = "age";
+    //ключ статуса пользователя
+    public final static String STATE = "state";
+    //профиля вошедшего пользователя
+    public static String profileId;
 
     // список пользователей
     public static List<User> users = new ArrayList<>();

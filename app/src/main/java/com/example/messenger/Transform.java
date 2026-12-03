@@ -1,5 +1,8 @@
 package com.example.messenger;
 
+import android.content.Context;
+import android.os.Vibrator;
+
 public class Transform {
     public static int parseIntOrDefault(String whatParse, int defaultValue) {
         int parse;
@@ -11,5 +14,20 @@ public class Transform {
             parse = defaultValue;
         }
         return parse;
+    }
+    public static Boolean StringNoNull(String string) {
+        if (string == null)
+            return false;
+        else return string.length() != 0;
+    }
+
+    public static void Vibrate(Context context) {
+        // длительность в миллисекундах
+        long mills = 1000L;
+        Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+        // проверка возможности вибрации
+        if (vibrator.hasVibrator()) {
+            vibrator.vibrate(mills);
+        }
     }
 }
