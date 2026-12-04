@@ -14,6 +14,7 @@ import android.view.animation.AnimationUtils;
 import static com.example.messenger.Transform.APP_PREFERENCES;
 import static com.example.messenger.Transform.SaveUser;
 import static com.example.messenger.UserStaticInfo.LOGIN;
+import android.content.Intent;
 
 import android.content.Context;
 import android.content.SharedPreferences;
@@ -88,13 +89,17 @@ public class SignActivity extends AppCompatActivity {
         NewStateTextView = findViewById(R.id.NewStateTextView);
     }
 
-    // Проверяет, есть ли сохраненные данные, и подставляет их в поля входа
+    // Подставляет сохраненные данные и, если они есть, сразу входит
     private void CheckSignInInfo() {
         SharedPreferences sp = getSharedPreferences(APP_PREFERENCES, Context.MODE_PRIVATE);
         String login = sp.getString(LOGIN, "");
         String password = sp.getString(PASSWORD, "");
         LoginTextView.setText(login);
         PasswordTextView.setText(password);
+        // автоматический вход, только если данные уже сохранены
+        if (StringNoNull(login) && StringNoNull(password)) {
+            SignIn(LoginTextView);
+        }
     }
     //Кнопка "Войти"
     public void SignIn(View view) {
@@ -178,12 +183,15 @@ public class SignActivity extends AppCompatActivity {
         }
     }
 
-    // Успешный вход/регистрация: сохраняем пользователя и запоминаем id профиля
+    // Успешный вход/регистрация: сохраняем пользователя и переходим дальше
     private void goNext(String profileId, String login, String password) {
         SaveUser(getSharedPreferences(APP_PREFERENCES, Context.MODE_PRIVATE), login, password);
         UserStaticInfo.profileId = profileId;
-        // временное сообщение для проверки
-        Toast.makeText(SignActivity.this, "Вход выполнен", Toast.LENGTH_SHORT).show();
+        // переходим к LoadedUserDataActivity
+        Intent intent = new Intent(this, LoadedUserDataActivity.class);
+        startActivity(intent);
+        // закрываем окно входа, чтобы пользователь не мог вернуться кнопкой «назад»
+        finish();
     }
 
     //Неверный логин или пароль
