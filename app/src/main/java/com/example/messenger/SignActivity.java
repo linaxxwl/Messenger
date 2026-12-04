@@ -98,11 +98,17 @@ public class SignActivity extends AppCompatActivity {
         PasswordTextView.setText(password);
         // автоматический вход, только если данные уже сохранены
         if (StringNoNull(login) && StringNoNull(password)) {
-            SignIn(LoginTextView);
+            SignIn();
         }
     }
     //Кнопка "Войти"
+    // Кнопка "Войти"
     public void SignIn(View view) {
+        SignIn();
+    }
+
+    // Сам вход, параметр View не нужен
+    public void SignIn() {
         // проверяем, что поля не пустые
         if (EditTextNoNullWithAnimation(PasswordTextView) & EditTextNoNullWithAnimation(LoginTextView)) {
             FirebaseDatabase database = FirebaseDatabase.getInstance();
