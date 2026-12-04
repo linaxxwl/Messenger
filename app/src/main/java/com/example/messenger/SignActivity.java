@@ -9,6 +9,8 @@ import static com.example.messenger.UserStaticInfo.PROFILE_ID;
 import static com.example.messenger.UserStaticInfo.STATE;
 import static com.example.messenger.UserStaticInfo.USERS_PROFILE_INFO;
 import static com.example.messenger.UserStaticInfo.USERS_SIGN_IN_INFO;
+import android.view.animation.Animation;
+import android.view.animation.AnimationUtils;
 
 import android.os.Bundle;
 import android.view.View;
@@ -63,7 +65,7 @@ public class SignActivity extends AppCompatActivity {
 
         // цвет вкладки
         for (int i = 0; i < tabHost.getTabWidget().getChildCount(); i++) {
-            View tab = tabHost.getTabWidget().getChildAt(i);
+            View tab = tabHost.agetTabWidget().getChildAt(i);
             tab.setBackgroundResource(R.drawable.tab_selector);
             TextView title = tab.findViewById(android.R.id.title);
             title.setTextColor(getResources().getColor(R.color.colorTextDark, getTheme()));
@@ -110,28 +112,50 @@ public class SignActivity extends AppCompatActivity {
                     Toast.LENGTH_SHORT).show();
         }
     }
+    // Кнопка "Зарегистрироваться"
     public void SignUp(View view) {
         // getNewAge по умолчанию = 0, поэтому возраст можно не проверять
-        if (StringNoNull(getNewLogin()) && StringNoNull(getNewPassword())
-                && StringNoNull(getNewName()) && StringNoNull(getNewState())) {
+        if (EditTextNoNullWithAnimation(NewLoginTextView)
+                & EditTextNoNullWithAnimation(NewPasswordTextView)
+                & EditTextNoNullWithAnimation(NewNameTextView)
+                & EditTextNoNullWithAnimation(NewStateTextView)) {
 
-            FirebaseDatabase database = FirebaseDatabase.getInstance();
-            // id для профиля пользователя формирует сам Firebase
-            String id = database.getReference(USERS_PROFILE_INFO).push().getKey();
-            String login = getNewLogin();
+            FirebaseDatabase database1 = FirebaseDatabase.getInstance();
+            // ссылка на узел именно этого логина
+            DatabaseReference myRef = database1.getReference(USERS_SIGN_IN_INFO).child(getNewLogin());
+            myRef.addListenerForSingleValueEvent(new ValueEventListener() {
+                @Override
+                public void onDataChange(@NonNull DataSnapshot dataSnapshot) {
+                    // если у логина нет пароля, значит, такого пользователя еще нет
+                    if (!dataSnapshot.child(PASSWORD).exists()) {
+                        FirebaseDatabase database = FirebaseDatabase.getInstance();
+                        // id для профиля пользователя формирует сам Firebase
+                        String id = database.getReference(USERS_PROFILE_INFO).push().getKey();
+                        String login = getNewLogin();
 
-            // добавляем данные для входа
-            database.getReference(USERS_SIGN_IN_INFO).child(login).child(PASSWORD).setValue(getNewPassword());
-            database.getReference(USERS_SIGN_IN_INFO).child(login).child(PROFILE_ID).setValue(id);
+                        // добавляем данные для входа
+                        database.getReference(USERS_SIGN_IN_INFO).child(login).child(PASSWORD).setValue(getNewPassword());
+                        database.getReference(USERS_SIGN_IN_INFO).child(login).child(PROFILE_ID).setValue(id);
 
-            // добавляем профиль пользователя
-            database.getReference(USERS_PROFILE_INFO).child(id).child(AGE).setValue(getNewAge());
-            database.getReference(USERS_PROFILE_INFO).child(id).child(NAME).setValue(getNewName());
-            database.getReference(USERS_PROFILE_INFO).child(id).child(STATE).setValue(getNewState());
+                        // добавляем профиль пользователя
+                        database.getReference(USERS_PROFILE_INFO).child(id).child(AGE).setValue(getNewAge());
+                        database.getReference(USERS_PROFILE_INFO).child(id).child(NAME).setValue(getNewName());
+                        database.getReference(USERS_PROFILE_INFO).child(id).child(STATE).setValue(getNewState());
 
-            goNext(id);
+                        goNext(id);
+                    } else {
+                        // такой логин уже занят
+                        Toast.makeText(SignActivity.this,
+                                getResources().getText(R.string.UserExistMessage),
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+
+                @Override
+                public void onCancelled(@NonNull DatabaseError databaseError) {
+                }
+            });
         } else {
-            // поля пустые: вибрация и сообщение
             Vibrate(SignActivity.this);
             Toast.makeText(SignActivity.this,
                     getResources().getText(R.string.NullParametersMessage),
@@ -160,6 +184,16 @@ public class SignActivity extends AppCompatActivity {
 
     private String getLogin() {
         return LoginTextView.getText().toString();
+    }
+
+    // Проверяет поле на пустоту. Возвращает true, если в поле что-то есть
+    private boolean EditTextNoNullWithAnimation(EditText animationTextView) {
+        boolean NoNullText = StringNoNull(animationTextView.getText().toString());
+        Animation animation = AnimationUtils.loadAnimation(
+                SignActivity.this, R.anim.error_edit);
+        if (!NoNullText)
+            animationTextView.startAnimation(animation);
+        return NoNullText;
     }
 
     // значения полей регистрации

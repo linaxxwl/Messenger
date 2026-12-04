@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<set xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- влево-вправо: из центра чуть влево -->
+    <translate
+        android:fromXDelta="-3%"
+        android:toXDelta="3%"
+        android:duration="300" />
+
+    <!-- обратно, стартует через 300 мс, когда закончилось первое движение -->
+    <translate
+        android:fromXDelta="3%"
+        android:toXDelta="-3%"
+        android:startOffset="300"
+        android:duration="300" />
+
+    <!-- возвращаем на место, стартует через 600 мс -->
+    <translate
+        android:fromXDelta="-3%"
+        android:toXDelta="0%"
+        android:startOffset="600"
+        android:duration="300" />
+
+</set>
