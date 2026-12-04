@@ -2,8 +2,13 @@ package com.example.messenger;
 
 import android.content.Context;
 import android.os.Vibrator;
+import android.content.SharedPreferences;
+
+import static com.example.messenger.UserStaticInfo.LOGIN;
+import static com.example.messenger.UserStaticInfo.PASSWORD;
 
 public class Transform {
+    public static final String APP_PREFERENCES = "mysettings";
     public static int parseIntOrDefault(String whatParse, int defaultValue) {
         int parse;
         // проверяем на возможность перевода
@@ -29,5 +34,12 @@ public class Transform {
         if (vibrator.hasVibrator()) {
             vibrator.vibrate(mills);
         }
+    }
+
+    public static void SaveUser(SharedPreferences sp, String login, String password) {
+        SharedPreferences.Editor e = sp.edit();
+        e.putString(LOGIN, login);
+        e.putString(PASSWORD, password);
+        e.apply(); // не забудь подтвердить изменения
     }
 }

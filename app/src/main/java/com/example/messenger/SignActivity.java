@@ -11,6 +11,12 @@ import static com.example.messenger.UserStaticInfo.USERS_PROFILE_INFO;
 import static com.example.messenger.UserStaticInfo.USERS_SIGN_IN_INFO;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import static com.example.messenger.Transform.APP_PREFERENCES;
+import static com.example.messenger.Transform.SaveUser;
+import static com.example.messenger.UserStaticInfo.LOGIN;
+
+import android.content.Context;
+import android.content.SharedPreferences;
 
 import android.os.Bundle;
 import android.view.View;
@@ -41,6 +47,7 @@ public class SignActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_sign);
         Init();
+        CheckSignInInfo();
     }
     private void Init() {
         // вкладки
@@ -65,7 +72,7 @@ public class SignActivity extends AppCompatActivity {
 
         // цвет вкладки
         for (int i = 0; i < tabHost.getTabWidget().getChildCount(); i++) {
-            View tab = tabHost.agetTabWidget().getChildAt(i);
+            View tab = tabHost.getTabWidget().getChildAt(i);
             tab.setBackgroundResource(R.drawable.tab_selector);
             TextView title = tab.findViewById(android.R.id.title);
             title.setTextColor(getResources().getColor(R.color.colorTextDark, getTheme()));
@@ -81,10 +88,18 @@ public class SignActivity extends AppCompatActivity {
         NewStateTextView = findViewById(R.id.NewStateTextView);
     }
 
+    // Проверяет, есть ли сохраненные данные, и подставляет их в поля входа
+    private void CheckSignInInfo() {
+        SharedPreferences sp = getSharedPreferences(APP_PREFERENCES, Context.MODE_PRIVATE);
+        String login = sp.getString(LOGIN, "");
+        String password = sp.getString(PASSWORD, "");
+        LoginTextView.setText(login);
+        PasswordTextView.setText(password);
+    }
     //Кнопка "Войти"
     public void SignIn(View view) {
         // проверяем, что поля не пустые
-        if (StringNoNull(getPassword()) && StringNoNull(getLogin())) {
+        if (EditTextNoNullWithAnimation(PasswordTextView) & EditTextNoNullWithAnimation(LoginTextView)) {
             FirebaseDatabase database = FirebaseDatabase.getInstance();
             DatabaseReference myRef = database.getReference(USERS_SIGN_IN_INFO);
             // однократно читаем данные
@@ -95,7 +110,7 @@ public class SignActivity extends AppCompatActivity {
                     Object value = dataSnapshot.child(login).child(PASSWORD).getValue();
                     if (value != null) {
                         if (value.toString().equals(getPassword())) {
-                            goNext(dataSnapshot.child(login).child(PROFILE_ID).getValue().toString());
+                            goNext(dataSnapshot.child(login).child(PROFILE_ID).getValue().toString(), login, getPassword());
                         } else CantSignIn();
                     } else CantSignIn();
                 }
@@ -142,7 +157,7 @@ public class SignActivity extends AppCompatActivity {
                         database.getReference(USERS_PROFILE_INFO).child(id).child(NAME).setValue(getNewName());
                         database.getReference(USERS_PROFILE_INFO).child(id).child(STATE).setValue(getNewState());
 
-                        goNext(id);
+                        goNext(id, login, getNewPassword());
                     } else {
                         // такой логин уже занят
                         Toast.makeText(SignActivity.this,
@@ -163,8 +178,9 @@ public class SignActivity extends AppCompatActivity {
         }
     }
 
-    //Успешный вход/регистрация: запоминаем id профиля
-    private void goNext(String profileId) {
+    // Успешный вход/регистрация: сохраняем пользователя и запоминаем id профиля
+    private void goNext(String profileId, String login, String password) {
+        SaveUser(getSharedPreferences(APP_PREFERENCES, Context.MODE_PRIVATE), login, password);
         UserStaticInfo.profileId = profileId;
         // временное сообщение для проверки
         Toast.makeText(SignActivity.this, "Вход выполнен", Toast.LENGTH_SHORT).show();

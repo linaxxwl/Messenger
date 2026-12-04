@@ -13,6 +13,8 @@ public class UserStaticInfo {
     public final static String USERS_PROFILE_INFO = "UsersProfileInfo";
     //ключ пароля
     public final static String PASSWORD = "password";
+    // ключ параметра login
+    public final static String LOGIN = "login";
     //ключ id профиля
     public final static String PROFILE_ID = "profileId";
     //ключ имени пользователя
