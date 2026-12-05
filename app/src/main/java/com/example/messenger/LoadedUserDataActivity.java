@@ -2,12 +2,16 @@ package com.example.messenger;
 
 import android.media.MediaPlayer;
 import android.os.Bundle;
+import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 
 import androidx.appcompat.app.AppCompatActivity;
 
 public class LoadedUserDataActivity extends AppCompatActivity {
 
     MediaPlayer mPlayer;
+    private final Handler handler = new Handler(Looper.getMainLooper());
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +39,11 @@ public class LoadedUserDataActivity extends AppCompatActivity {
         if (mPlayer != null && !mPlayer.isPlaying()) {
             mPlayer.start();
         }
+        // через 3 секунды переходим к списку контактов
+        handler.postDelayed(() -> {
+            startActivity(new Intent(this, MainActivity.class));
+            finish();
+        }, 3000);
     }
 
     @Override
@@ -44,6 +53,13 @@ public class LoadedUserDataActivity extends AppCompatActivity {
         if (mPlayer != null && mPlayer.isPlaying()) {
             mPlayer.pause();
         }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        // если экран свернули, отменяем переход
+        handler.removeCallbacksAndMessages(null);
     }
 
     @Override

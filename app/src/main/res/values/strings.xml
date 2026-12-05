@@ -14,6 +14,8 @@
     <string name="signUp">Регистрация</string>
     <string name="goSignUp">Зарегистрироваться</string>
     <string name="UserExistMessage">Пользователь существует</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="write">Написать</string>
+    <string name="messageHint">Сообщение</string>
+    <string name="send">Отправить</string>
 </resources>

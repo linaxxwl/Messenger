@@ -25,6 +25,8 @@ public class UserStaticInfo {
     public final static String STATE = "state";
     //профиля вошедшего пользователя
     public static String profileId;
+    //ключ списка сообщений
+    public final static String MESSAGES = "Messages";
 
     // список пользователей
     public static List<User> users = new ArrayList<>();

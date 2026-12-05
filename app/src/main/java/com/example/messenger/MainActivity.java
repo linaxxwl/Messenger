@@ -121,6 +121,13 @@ public class MainActivity extends AppCompatActivity {
         intent.putExtra(POSITION, position);
         startActivity(intent);
     }
+    // Кнопка "Написать" на панели пользователя
+    public void OpenChat(View view) {
+        Intent intent = new Intent(context, ChatActivity.class);
+        // передаем позицию выбранного контакта
+        intent.putExtra(POSITION, positionActiveUser);
+        startActivity(intent);
+    }
 
     private class UserListAdapter extends BaseAdapter {
         @Override
