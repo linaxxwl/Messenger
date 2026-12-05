@@ -16,15 +16,38 @@ import java.util.List;
 import java.util.Locale;
 
 public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageHolder> {
-
+    // слушатель долгого нажатия на сообщение
+    public interface OnMessageLongClickListener {
+        void onMessageLongClick(Message message, View anchor);
+    }
     private final List<Message> messages;
     // id текущего пользователя, чтобы отличать свои сообщения
     private final String myId;
+    // имя собеседника для подписи цитаты
+    private final String companionName;
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
-
-    public MessageAdapter(List<Message> messages, String myId) {
+    private OnMessageLongClickListener longClickListener;
+    public MessageAdapter(List<Message> messages, String myId, String companionName) {
         this.messages = messages;
         this.myId = myId;
+        this.companionName = companionName;
+    }
+    public void setOnMessageLongClickListener(OnMessageLongClickListener listener) {
+        this.longClickListener = listener;
+    }
+
+    // Ищем сообщение в списке по id (для цитаты)
+    private Message FindMessageById(String id) {
+        for (Message m : messages) {
+            if (id.equals(m.getId())) {
+                return m;
+            }
+        }
+        return null;
+    }
+
+    private boolean IsMine(Message message) {
+        return message.getSenderId() != null && message.getSenderId().equals(myId);
     }
 
     @NonNull
@@ -49,7 +72,32 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
         holder.bubble.setLayoutParams(params);
         holder.bubble.setBackgroundResource(
                 mine ? R.drawable.back_message_mine : R.drawable.back_message_other);
-    }
+
+        String replyToId = message.getReplyToId();
+        if (replyToId != null && !replyToId.isEmpty()) {
+            Message original = FindMessageById(replyToId);
+            if (original != null) {
+                holder.quoteAuthor.setText(IsMine(original)
+                        ? holder.itemView.getContext().getString(R.string.chatYou)
+                        : companionName);
+                holder.quoteText.setText(original.getText());
+            } else {
+                // исходного сообщения нет в списке
+                holder.quoteAuthor.setText("");
+                holder.quoteText.setText(R.string.replyNotFound);
+            }
+            holder.quoteBlock.setVisibility(View.VISIBLE);
+        } else {
+            holder.quoteBlock.setVisibility(View.GONE);
+        }
+    // долгое нажатие на пузырь
+        holder.bubble.setOnLongClickListener(v -> {
+        if (longClickListener != null) {
+            longClickListener.onMessageLongClick(message, v);
+        }
+        return true;
+    });
+}
 
     @Override
     public int getItemCount() {
@@ -57,12 +105,15 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
     }
 
     static class MessageHolder extends RecyclerView.ViewHolder {
-        View bubble;
-        TextView messageText, timeText;
+        View bubble, quoteBlock;
+        TextView messageText, timeText, quoteAuthor, quoteText;
 
         MessageHolder(@NonNull View itemView) {
             super(itemView);
             bubble = itemView.findViewById(R.id.bubble);
+            quoteBlock = itemView.findViewById(R.id.quoteBlock);
+            quoteAuthor = itemView.findViewById(R.id.quoteAuthor);
+            quoteText = itemView.findViewById(R.id.quoteText);
             messageText = itemView.findViewById(R.id.messageText);
             timeText = itemView.findViewById(R.id.timeText);
         }

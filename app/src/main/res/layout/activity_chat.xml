@@ -28,6 +28,59 @@
         android:paddingTop="8dp"
         android:paddingBottom="8dp" />
 
+    <!-- Панель цитаты: показывается, когда отвечаем на сообщение -->
+    <LinearLayout
+        android:id="@+id/replyPanel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/colorSmoke"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:visibility="gone">
+
+        <!-- розовая полоска слева -->
+        <View
+            android:layout_width="4dp"
+            android:layout_height="match_parent"
+            android:background="@color/colorPinkStroke" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/replyAuthor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/colorAccent"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/replyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/colorTextDark"
+                android:textSize="14sp" />
+        </LinearLayout>
+
+        <!-- крестик: отмена ответа -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:onClick="CancelReply"
+            android:padding="8dp"
+            android:text="✕"
+            android:textColor="@color/colorTextHint"
+            android:textSize="20sp" />
+    </LinearLayout>
+
     <!-- Поле ввода и кнопка -->
     <LinearLayout
         android:layout_width="match_parent"

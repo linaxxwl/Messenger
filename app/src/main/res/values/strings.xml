@@ -18,4 +18,7 @@
     <string name="write">Написать</string>
     <string name="messageHint">Сообщение</string>
     <string name="send">Отправить</string>
+    <string name="reply">Ответить</string>
+    <string name="chatYou">Вы</string>
+    <string name="replyNotFound">Сообщение не найдено</string>
 </resources>

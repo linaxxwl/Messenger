@@ -5,10 +5,14 @@ import static com.example.messenger.UserStaticInfo.MESSAGES;
 import static com.example.messenger.UserStaticInfo.POSITION;
 import static com.example.messenger.UserStaticInfo.users;
 
+import androidx.appcompat.widget.PopupMenu;
+import android.content.Context;
 import android.os.Bundle;
 import android.view.View;
 import android.view.animation.AnimationUtils;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -33,6 +37,13 @@ public class ChatActivity extends AppCompatActivity {
     // список сообщений, который показывает адаптер
     private final List<Message> messages = new ArrayList<>();
 
+    // панель цитаты над полем ввода
+    private LinearLayout replyPanel;
+    private TextView replyAuthor, replyText;
+    // сообщение, на которое сейчас отвечаем (null, если не отвечаем)
+    private Message replyTo;
+    // имя собеседника (для подписи цитаты)
+    private String companionName;
     private DatabaseReference messagesRef;
     private ValueEventListener messagesListener;
 
@@ -47,12 +58,19 @@ public class ChatActivity extends AppCompatActivity {
         // какого собеседника открыли (позицию передал MainActivity)
         int position = getIntent().getIntExtra(POSITION, 0);
         User companion = users.get(position);
-        ((TextView) findViewById(R.id.chatTitle)).setText(companion.getName());
+        companionName = companion.getName();
+        ((TextView) findViewById(R.id.chatTitle)).setText(companionName);
 
         messageEdit = findViewById(R.id.messageEdit);
+        replyPanel = findViewById(R.id.replyPanel);
+        replyAuthor = findViewById(R.id.replyAuthor);
+        replyText = findViewById(R.id.replyText);
+
         recyclerView = findViewById(R.id.recyclerView);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-        adapter = new MessageAdapter(messages, UserStaticInfo.profileId);
+        adapter = new MessageAdapter(messages, UserStaticInfo.profileId, companionName);
+        // долгое нажатие на сообщение открывает меню
+        adapter.setOnMessageLongClickListener(this::ShowMessageMenu);
         recyclerView.setAdapter(adapter);
 
         // узел диалога: Messages/dialog_<позиция>
@@ -85,6 +103,46 @@ public class ChatActivity extends AppCompatActivity {
         };
         messagesRef.addValueEventListener(messagesListener);
     }
+    // Меню при долгом нажатии на сообщение
+    private void ShowMessageMenu(Message message, View anchor) {
+        PopupMenu popup = new PopupMenu(this, anchor);
+        popup.getMenu().add(0, 1, 0, R.string.reply);
+        popup.setOnMenuItemClickListener(item -> {
+            if (item.getItemId() == 1) {
+                ShowReply(message);
+            }
+            return true;
+        });
+        popup.show();
+    }
+    // Показываем цитату над полем ввода
+    private void ShowReply(Message message) {
+        replyTo = message;
+        replyAuthor.setText(GetAuthorName(message));
+        replyText.setText(message.getText());
+        replyPanel.setVisibility(View.VISIBLE);
+
+        // ставим курсор в поле и открываем клавиатуру
+        messageEdit.requestFocus();
+        InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        imm.showSoftInput(messageEdit, InputMethodManager.SHOW_IMPLICIT);
+    }
+
+    // Крестик на панели цитаты: отменяем ответ
+    public void CancelReply(View view) {
+        CancelReply();
+    }
+
+    private void CancelReply() {
+        replyTo = null;
+        replyPanel.setVisibility(View.GONE);
+    }
+    // Подпись автора: "Вы" для своих сообщений, иначе имя собеседника
+    private String GetAuthorName(Message message) {
+        boolean mine = message.getSenderId() != null
+                && message.getSenderId().equals(UserStaticInfo.profileId);
+        return mine ? getString(R.string.chatYou) : companionName;
+    }
 
     // Кнопка "Отправить"
     public void SendMessage(View view) {
@@ -94,12 +152,17 @@ public class ChatActivity extends AppCompatActivity {
             messageEdit.startAnimation(AnimationUtils.loadAnimation(this, R.anim.error_edit));
             return;
         }
+        // если отвечаем, сохраняем id исходного сообщения
+        String replyToId = (replyTo != null) ? replyTo.getId() : null;
+
         // id сообщения формирует сам Firebase
         String id = messagesRef.push().getKey();
         Message message = new Message(id, UserStaticInfo.profileId, text,
-                System.currentTimeMillis(), null);
+                System.currentTimeMillis(), replyToId);
         messagesRef.child(id).setValue(message);
         messageEdit.setText("");
+        // после отправки панель цитаты закрываем
+        CancelReply();
     }
 
     @Override
