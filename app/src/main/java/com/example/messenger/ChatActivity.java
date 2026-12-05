@@ -71,6 +71,8 @@ public class ChatActivity extends AppCompatActivity {
         adapter = new MessageAdapter(messages, UserStaticInfo.profileId, companionName);
         // долгое нажатие на сообщение открывает меню
         adapter.setOnMessageLongClickListener(this::ShowMessageMenu);
+        // тап по цитате прокручивает к исходному сообщению
+        adapter.setOnQuoteClickListener(this::ScrollToMessage);
         recyclerView.setAdapter(adapter);
 
         // узел диалога: Messages/dialog_<позиция>
@@ -143,7 +145,21 @@ public class ChatActivity extends AppCompatActivity {
                 && message.getSenderId().equals(UserStaticInfo.profileId);
         return mine ? getString(R.string.chatYou) : companionName;
     }
+    // Прокручиваем список к сообщению с указанным id
+    private void ScrollToMessage(String id) {
+        for (int i = 0; i < messages.size(); i++) {
+            if (id.equals(messages.get(i).getId())) {
+                ((LinearLayoutManager) recyclerView.getLayoutManager())
+                        .scrollToPositionWithOffset(i, 100);
+                return;
+            }
+        }
+    }
 
+    // Стрелка "назад" в шапке: закрываем чат и возвращаемся к списку
+    public void CloseChat(View view) {
+        finish();
+    }
     // Кнопка "Отправить"
     public void SendMessage(View view) {
         String text = messageEdit.getText().toString().trim();

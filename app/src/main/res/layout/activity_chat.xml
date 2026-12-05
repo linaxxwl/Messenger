@@ -7,16 +7,29 @@
     android:orientation="vertical"
     tools:context=".ChatActivity">
 
-    <!-- Шапка с именем собеседника -->
-    <TextView
-        android:id="@+id/chatTitle"
+    <!-- Шапка: стрелка назад и имя собеседника -->
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="60dp"
-        android:background="@drawable/back_round_smoke_bot"
-        android:gravity="center"
-        android:textColor="@color/colorTextDark"
-        android:textSize="20sp"
-        android:textStyle="bold" />
+        android:background="@drawable/back_round_smoke_bot">
+
+        <TextView
+            android:id="@+id/chatTitle"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textColor="@color/colorTextDark"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="24dp"
+            android:background="@drawable/ic_baseline_keyboard_backspace_24"
+            android:onClick="CloseChat" />
+    </FrameLayout>
 
     <!-- Список сообщений -->
     <androidx.recyclerview.widget.RecyclerView

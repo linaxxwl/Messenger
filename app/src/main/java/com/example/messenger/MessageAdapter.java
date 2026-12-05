@@ -20,6 +20,10 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
     public interface OnMessageLongClickListener {
         void onMessageLongClick(Message message, View anchor);
     }
+    // слушатель нажатия на цитату
+    public interface OnQuoteClickListener {
+        void onQuoteClick(String originalId);
+    }
     private final List<Message> messages;
     // id текущего пользователя, чтобы отличать свои сообщения
     private final String myId;
@@ -27,6 +31,7 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
     private final String companionName;
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm", Locale.getDefault());
     private OnMessageLongClickListener longClickListener;
+    private OnQuoteClickListener quoteClickListener;
     public MessageAdapter(List<Message> messages, String myId, String companionName) {
         this.messages = messages;
         this.myId = myId;
@@ -34,6 +39,9 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
     }
     public void setOnMessageLongClickListener(OnMessageLongClickListener listener) {
         this.longClickListener = listener;
+    }
+    public void setOnQuoteClickListener(OnQuoteClickListener listener) {
+        this.quoteClickListener = listener;
     }
 
     // Ищем сообщение в списке по id (для цитаты)
@@ -87,8 +95,15 @@ public class MessageAdapter extends RecyclerView.Adapter<MessageAdapter.MessageH
                 holder.quoteText.setText(R.string.replyNotFound);
             }
             holder.quoteBlock.setVisibility(View.VISIBLE);
+            // тап по цитате: прокрутить к исходному сообщению
+            holder.quoteBlock.setOnClickListener(v -> {
+                if (quoteClickListener != null) {
+                    quoteClickListener.onQuoteClick(replyToId);
+                }
+            });
         } else {
             holder.quoteBlock.setVisibility(View.GONE);
+            holder.quoteBlock.setOnClickListener(null);
         }
     // долгое нажатие на пузырь
         holder.bubble.setOnLongClickListener(v -> {
